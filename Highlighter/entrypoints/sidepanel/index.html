@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Highlighter</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 12px;
+            background: #fafafa; color: #1a1a2e; }
+      header { display: flex; align-items: baseline; gap: 8px; justify-content: space-between;}
+      .backup { border: 1px solid #ddd; background: #fff; border-radius: 6px;
+                padding: 3px 10px; font-size: 12px; cursor: pointer; }
+      .backup:hover { background: #f0f0f5; }
+      h1 { font-size: 16px; margin: 0 0 8px; }
+      .count { color: #666; font-size: 13px; }
+      .muted { color: #777; font-size: 13px; line-height: 1.5; }
+      .list { list-style: none; margin: 0; padding: 0; }
+      .list li { background: #fff; border: 1px solid #e5e5ee; border-radius: 8px;
+                padding: 10px; margin-bottom: 8px; }
+      .row { display: flex; gap: 8px; align-items: flex-start; }
+      blockquote { margin: 0; font-size: 13px; line-height: 1.45; cursor: pointer; }
+      .note { display: block; margin-top: 4px; color: #555; font-style: italic; }
+      .dot { width: 12px; height: 12px; border-radius: 50%; border: none;
+            cursor: pointer; flex-shrink: 0; margin-top: 2px; }
+      .dot-yellow  { background: #ffd54f; } .dot-green  { background: #81c784; }
+      .dot-blue    { background: #64b5f6; } .dot-red    { background: #ef9a9a; }
+      .dot-purple  { background: #ba8cf5; }
+      .actions { display: flex; gap: 4px; margin-top: 8px; align-items: center; }
+      .mini { width: 14px; height: 14px; border-radius: 50%; cursor: pointer;
+              border: 2px solid transparent; padding: 0; }
+      .mini.active { border-color: #1a1a2e; }
+      .mini-yellow { background: #ffd54f; } .mini-green { background: #81c784; }
+      .mini-blue   { background: #64b5f6; } .mini-red   { background: #ef9a9a; }
+      .mini-purple { background: #ba8cf5; }
+      .del { margin-left: auto; border: none; background: none; color: #999;
+            cursor: pointer; font-size: 14px; padding: 2px 6px; }
+      .del:hover { color: #d32f2f; }
+        h2 { font-size: 14px; margin: 18px 0 8px; }
+      .note-display { margin: 6px 0 0 20px; font-size: 12.5px; color: #555;
+                      font-style: italic; cursor: pointer; }
+      .add-note { margin: 6px 0 0 20px; border: none; background: none;
+                  color: #6d4aff; font-size: 12px; cursor: pointer; padding: 2px 0; }
+      .add-note:hover { text-decoration: underline; }
+      .note-edit textarea, .new-note textarea {
+        width: 100%; box-sizing: border-box; font: inherit; font-size: 13px;
+        border: 1px solid #ccc; border-radius: 6px; padding: 8px; resize: vertical;
+        min-height: 60px; background: #fff;}
+      .note-edit-actions, .new-note button {
+        margin-top: 6px; border: 1px solid #ddd; background: #fff;
+        border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer;}
+      .note-edit-actions { display: flex; gap: 6px; }
+      .note-edit-actions .save, .new-note button {
+        background: #6d4aff; border-color: #6d4aff; color: #fff;}
+      .new-note { margin-bottom: 10px; }
+      .new-note button:disabled { opacity: 0.5; cursor: default; }
+      .page-note { position: relative; background: #fff; border: 1px solid #e5e5ee;
+                    border-radius: 8px; padding: 10px 28px 10px 10px; margin-bottom: 8px; }
+      .note-body { margin: 0; font-size: 13px; line-height: 1.45; cursor: pointer;
+                    white-space: pre-wrap; }
+      .note-del { position: absolute; top: 6px; right: 6px; }
+        .tag-filter { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+      .chip {
+        font-size: 11.5px; border: 1px solid #ddd; background: #fff; color: #444;
+        border-radius: 999px; padding: 2px 9px; cursor: pointer;}
+      .chip-on { background: #6d4aff; border-color: #6d4aff; color: #fff; }
+      .chip-static { cursor: default; background: #f3f1ff; border-color: #ddd; color: #555; }
+      .chip-add { font-size: 11.5px; border: 1px dashed #aaa; background: none;
+                  color: #888; border-radius: 999px; padding: 2px 8px; cursor: pointer; }
+      .chip-add:hover { border-color: #6d4aff; color: #6d4aff; }
+      .item-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0 20px;
+                  align-items: center; }
+      .tag-picker {
+        margin: 6px 0 0 20px; padding: 8px; background: #f6f5fa;
+        border: 1px solid #e5e5ee; border-radius: 8px;
+        display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      }
+      .tag-picker input {
+        font-size: 12px; border: 1px solid #ccc; border-radius: 999px;
+        padding: 2px 9px; width: 110px; outline: none;
+      }
+      .page-note .item-tags { margin-left: 0; margin-top: 8px; }
+      .new-note button { color: #fff; }
+
+      .tabs { display: flex; gap: 0; margin: -2px 0 10px; border-bottom: 1px solid #e5e5ee; }
+      .tab { flex: 1; border: none; background: none; padding: 6px 0; font-size: 13px;
+              color: #777; cursor: pointer; border-bottom: 2px solid transparent; }
+      .tab-on { color: #6d4aff; border-bottom-color: #6d4aff; font-weight: 600; }
+      .new-folder input, .new-folder-inline input, .rename-inline input {
+        font-size: 12.5px; border: 1px solid #ccc; border-radius: 6px;
+        padding: 4px 8px; width: 100%; box-sizing: border-box; background: #fff;
+      }
+
+      .tag-cloud { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+      .chip-count { opacity: 0.65; font-size: 10.5px; margin-left: 2px; }
+      .result-summary { font-size: 12.5px; color: #555; margin: 12px 0 6px; }
+      .tag-page-group { background: #fff; border: 1px solid #e5e5ee; border-radius: 8px;
+                        padding: 8px 10px; margin-bottom: 8px; }
+      .tag-page-title { font-size: 12px; font-weight: 600; margin-bottom: 6px;
+                        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .tag-page-title a { color: #1a1a2e; text-decoration: none; }
+      .tag-page-title a:hover { color: #6d4aff; }
+      .tag-item { display: flex; gap: 7px; align-items: flex-start; margin: 4px 0; }
+      .tag-item .dot { flex-shrink: 0; margin-top: 3px; }
+      .tag-item-text { font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; }
+      .tag-item-note { display: block; color: #666; font-style: italic; font-size: 11.5px;
+                      margin-top: 2px; }
+      .tag-item-kind { display: block; color: #999; font-size: 10.5px; margin-top: 2px; }
+
+      .new-folder { margin-bottom: 10px; }
+      .folder-node { margin-left: 0; }
+      .folder-children { margin-left: 14px; border-left: 1px solid #eee; padding-left: 8px; }
+      .folder-row { display: flex; align-items: center; gap: 4px; margin: 4px 0; }
+      .twisty { border: none; background: none; cursor: pointer; color: #555;
+                width: 16px; padding: 0; font-size: 11px; }
+      .folder-name { font-size: 13px; font-weight: 600; cursor: default; flex: 1; }
+      .folder-row .del { margin-left: 0; }
+      .source-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+      .source-title { flex: 1; font-size: 12.5px; color: #1a1a2e; text-decoration: none;
+                      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                      display: block; }
+      .source-title:hover { color: #6d4aff; }
+      .source-host { color: #999; font-size: 11px; margin-left: 6px; }
+      .move-select { font-size: 11.5px; border: 1px solid #ddd; border-radius: 5px;
+                      background: #fff; max-width: 110px; }
+      .new-folder-inline { margin: 4px 0; }
+      .rename-inline { flex: 1; }
+      h2.loose { margin-top: 14px; }
+
+      .fold-act { border: none; background: none; color: #999; cursor: pointer;
+                  font-size: 12px; padding: 1px 4px; }
+      .fold-act:hover { color: #6d4aff; }
+      .rename-inline-input { flex: 1; font-size: 12.5px; border: 1px solid #6d4aff;
+                            border-radius: 5px; padding: 2px 6px; outline: none; }
+      .search-input { width: 100%; box-sizing: border-box; font-size: 13px;
+                      border: 1px solid #ccc; border-radius: 7px; padding: 7px 10px;
+                      margin: 8px 0 10px; outline: none; background: #fff; }
+      .search-input:focus { border-color: #6d4aff; }
+      .hit { color: #6d4aff; font-weight: 600; }
+      .color-filter { display: flex; gap: 6px; margin: 4px 0 8px; align-items: center; }
+      .dot-lg { width: 15px; height: 15px; border-radius: 50%; cursor: pointer;
+                border: 2px solid transparent; padding: 0; }
+      .dot-lg-on { border-color: #1a1a2e; }
+      .export-row { display: flex; gap: 6px; margin: 4px 0 10px; }
+      .export-row .backup { margin-left: 0; }
+
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>  
+</html>
+
