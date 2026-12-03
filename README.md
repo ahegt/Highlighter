@@ -2,7 +2,6 @@
 
 **Platform:** Brave / Chrome (Chromium, Manifest V3)    
 **Stack:** TypeScript + WXT + Preact + Dexie (IndexedDB)    
-**Load:** Unpacked, Personal use	   
 **Exports:** Markdown/BibTeX/RIS via export	  
 **Storage:** 100% local, single database owned by the background service worker       
 
