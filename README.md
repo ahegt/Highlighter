@@ -1,13 +1,12 @@
 # Highlighter
 
-**Platform:** Brave / Chrome (Chromium, Manifest V3)
-**Stack:** TypeScript + WXT + Preact + Dexie (IndexedDB)
-**Storage:** 100% local, single database owned by the background service worker
-**Load:** Unpacked, Personal use
-**Privacy:** Capture and annotate locally; Reference management via export.
-**Exports:** Markdown/BibTeX/RIS
+**Platform:** Brave / Chrome (Chromium, Manifest V3)    
+**Stack:** TypeScript + WXT + Preact + Dexie (IndexedDB)    
+**Load:** Unpacked, Personal use	   
+**Exports:** Markdown/BibTeX/RIS via export	  
+**Storage:** 100% local, single database owned by the background service worker       
 
-## Specification
+## Specifications
 | Feature | Notes |
 |---|---|
 | Website highlighting | 5 Colors floating toolbar on selection, also via right-click context menu (last-used color) |
