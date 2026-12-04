@@ -28,7 +28,7 @@ A local-first web highlighter: highlight text on any page, attach notes, organiz
 
 ## Package layout
 ```
-highlighter/
+Highlighter/
 ├── assets/
 │   └── typescript.svg
 ├── components/
