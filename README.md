@@ -185,9 +185,26 @@ Notes for hacking on it:
 - The dev window (`pnpm dev`) has its **own IndexedDB** data there is disposable. Do real work in your normal browser's installation.
 - Before shipping any change, run the regression checklist: highlight → reload → restored; tag/folder CRUD; search jump; Markdown + .bib export; backup → restore round-trip.
 
-## Roadmap
+## Moving between browsers & machines
+Your data lives in the IndexedDB of one specific extension install, in one specific browser profile, on one machine. Three identities decide where that is: the browser (Brave vs Chrome), the profile, and for unpacked installs the load path (the extension ID is derived from the folder you loaded it from). A different browser, profile, or path means a different database — nothing appears there automatically. This is the cost of having no cloud: no account exists to carry your data between contexts. The compensation is the backup format: it's a complete, merge-friendly snapshot, and migrating is two clicks.
 
-Possible future work: PDF annotation (PDF.js + pdf-lib), local-AI summaries/chat (Chrome built-in Prompt API or Ollama), flashcards with spaced repetition (SM-2), drag & drop folders, rich-text notes, cross-device sync.
+**To migrate anywhere, the ritual is the same:**
+
+- *On the old install:* ⭳ Backup, the JSON contains every table (highlights, notes, tags, folders, page sources). Move the file to USB, network drive, any channel you trust (note: the backup contains everything you've highlighted, so treat it like the private data it is)
+
+- *On the new install:* load the extension, then ⭱ Restore, the restore merges by key and skips duplicates, so it can never overwrite one machine's work with another's, and restoring twice is harmless
+Because every highlight stores its exact text (quote selectors) alongside its position, restored highlights re-anchor against the live page whenever you visit it, they are machine-independent by construction.
+
+**Common cases covered by the same ritual:**
+
+| Situation |	What happens | What to do |
+|---|---|---|
+| Different browser, same machine (Brave → Chrome) |	Separate installs, separate databases |	Backup in one, Restore in the other |
+| Same browser, project moved/cloned to a new folder path |	New path ⇒ new extension ID ⇒ fresh empty database |	Backup before moving, Restore after loading from the new path |
+| Different machine |	No connection whatsoever |	Backup → carry the JSON → Restore |
+| Two machines used alternately |	No real-time sync (there is no server by design) |	End of day: ⭳ → carry/sync the file → next machine: ⭱; merging keeps both sides' work |
+
+*The highlights created on machine B after the last backup exist only on machine B until the next backup travels*
 
 ## Known limitations
 
